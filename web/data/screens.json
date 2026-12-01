@@ -1,0 +1,67 @@
+[
+ {
+  "id": "A",
+  "name": "로비 A",
+  "name_en": "Lobby A",
+  "location": "KSPO DOME 로비 출구 (보행 공간)",
+  "space": "pedestrian",
+  "gate_priority": [
+   "E2",
+   "N2",
+   "S2"
+  ],
+  "arrows": {
+   "E2": "none",
+   "N2": "none",
+   "S2": "none"
+  },
+  "_note": "Pedestrian space: car pictogram + '차량 출구' instead of arrows.",
+  "lat": 37.519,
+  "lng": 127.1268,
+  "approx": true,
+  "coord_source": "KSPO DOME(OSM) 로비 근처 추정"
+ },
+ {
+  "id": "B",
+  "name": "주차장 차로 B",
+  "name_en": "Car lane B",
+  "location": "핸드볼경기장 앞 주차장 출차 차로 (차량 공간)",
+  "space": "vehicle",
+  "gate_priority": [
+   "N2",
+   "E2",
+   "S2"
+  ],
+  "arrows": {
+   "E2": "right",
+   "N2": "up",
+   "S2": "left"
+  },
+  "_note": "Arrow per (screen, gate). Directions are placeholders until checked on site.",
+  "lat": 37.518,
+  "lng": 127.1272,
+  "approx": true,
+  "coord_source": "핸드볼경기장(OSM) 앞 추정"
+ },
+ {
+  "id": "C",
+  "name": "평화의광장 C",
+  "name_en": "Peace Plaza C",
+  "location": "평화의광장 (보행 공간)",
+  "space": "pedestrian",
+  "gate_priority": [
+   "S2",
+   "N2",
+   "E2"
+  ],
+  "arrows": {
+   "E2": "none",
+   "N2": "none",
+   "S2": "none"
+  },
+  "lat": 37.5184,
+  "lng": 127.1157,
+  "approx": false,
+  "coord_source": "OSM way 473971980 '평화의광장'"
+ }
+]

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* OLFLOW palette */
+@theme {
+  --color-brand: #1e3a8a;
+  --color-brand-soft: #e8eef9;
+  --color-canvas: #f5f7fa;
+  --color-line: #e3e8ef;
+  --color-ink: #111827;
+  --color-ink-2: #4b5563;
+  --color-danger: #d70015;
+  --color-st-light: #1db954;
+  --color-st-moderate: #ff8a00;
+  --color-st-busy: #ff3b30;
+  --color-sign: #0f1b2d;
+  --color-sign-line: #2a3a52;
+  --color-sign-hi: #ffd400;
+}
+
+@theme inline {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #f5f7fa;
+  color: #111827;
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+/* dark / red surfaces: white focus ring */
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* v2 motion (disabled by the reduced-motion rule above) */
+.sketch-route,
+.draw-in {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: olf-draw 1.2s ease-out both;
+}
+@keyframes olf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.fade-in {
+  animation: olf-fade 0.4s ease-out both;
+}
+@keyframes olf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  overflow-x: clip;
+}

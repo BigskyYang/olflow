@@ -1,0 +1,17 @@
+{
+ "recommend_frequency_pct": {
+  "gap>=10+interval": 0.0,
+  "gap>=10": 8.4,
+  "gap>=7": 22.8,
+  "gap>=5": 29.2
+ },
+ "july_oos_rank": {
+  "n": 24,
+  "hit_pct": 100.0,
+  "mean_regret_min": 0.0,
+  "pred_best_counts": {
+   "남2문": 24
+  },
+  "note": "실측 대기 계산에 예보와 같은 처리속도 추정치를 쓰므로, 출구별 '남은 차량 비율'의 순위 일치를 검증한 것"
+ }
+}

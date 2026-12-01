@@ -1,0 +1,270 @@
+{
+ "data_summary": {
+  "text": "입출차 2025 949,180건(정제 후) · 공연 묶음 학습 47·검증 12회 · 시간순 표본 외 검증",
+  "peak_text": "공연 차량 출차는 예정 종료 약 65분 뒤 가장 많아요 (15분에 약 110대)",
+  "peak_after_end_min": 65,
+  "peak_15min_cars": 110,
+  "rows": 949180,
+  "train_bundles": 47,
+  "test_bundles": 12
+ },
+ "gate_switch_share": {
+  "남2문": 0.6,
+  "동2문": 0.339,
+  "북2문": 0.436
+ },
+ "log": {
+  "clean": {
+   "raw": 956465,
+   "after_clean": 949180
+  },
+  "month_blocks": {
+   "2025-03": {
+    "id_span": 172468,
+    "block": 0,
+    "block_span": 172468,
+    "collected": 172468,
+    "coverage": 1.0,
+    "truncated_source": false
+   },
+   "2025-04": {
+    "id_span": 291217,
+    "block": 1,
+    "block_span": 291217,
+    "collected": 100892,
+    "coverage": 0.346,
+    "truncated_source": false
+   },
+   "2025-05": {
+    "id_span": 202453,
+    "block": 2,
+    "block_span": 584640,
+    "collected": 107287,
+    "coverage": 0.349,
+    "truncated_source": false
+   },
+   "2025-06": {
+    "id_span": 96698,
+    "block": 2,
+    "block_span": 584640,
+    "collected": 96674,
+    "coverage": 0.349,
+    "truncated_source": false
+   },
+   "2025-07": {
+    "id_span": 297554,
+    "block": 3,
+    "block_span": 297554,
+    "collected": 201206,
+    "coverage": 0.676,
+    "truncated_source": false
+   },
+   "2025-08": {
+    "id_span": 65534,
+    "block": 4,
+    "block_span": 65534,
+    "collected": 65343,
+    "coverage": 0.997,
+    "truncated_source": true
+   },
+   "2025-09": {
+    "id_span": 65533,
+    "block": 5,
+    "block_span": 409915,
+    "collected": 60261,
+    "coverage": 0.341,
+    "truncated_source": true
+   },
+   "2025-10": {
+    "id_span": 45656,
+    "block": 5,
+    "block_span": 409915,
+    "collected": 45049,
+    "coverage": 0.341,
+    "truncated_source": false
+   },
+   "2025-11": {
+    "id_span": 34466,
+    "block": 5,
+    "block_span": 409915,
+    "collected": 34466,
+    "coverage": 0.341,
+    "truncated_source": false
+   },
+   "2025-12": {
+    "id_span": 65534,
+    "block": 6,
+    "block_span": 65534,
+    "collected": 65534,
+    "coverage": 1.0,
+    "truncated_source": true
+   }
+  },
+  "days_used": 199,
+  "bundles_total": 81,
+  "bundles_festival_excluded": 2,
+  "bundles_by_split": {
+   "train": 47,
+   "late2025": 20,
+   "test": 12
+  },
+  "bundles_multi_event": 49,
+  "bundles_with_curves": {
+   "train": 47,
+   "test": 12
+  }
+ },
+ "sat_rate_per_min": {
+  "동2문": 8.96,
+  "북2문": 9.48,
+  "남2문": 10.58,
+  "남4문": 1.17,
+  "서2문": 2.29
+ },
+ "gate_share": {
+  "KSPO_DOME": {
+   "동2문": 0.377,
+   "북2문": 0.287,
+   "남2문": 0.256,
+   "서2문": 0.031
+  },
+  "OLYMPIC_HALL": {
+   "동2문": 0.44,
+   "북2문": 0.306,
+   "남2문": 0.175
+  },
+  "TICKETLINK_ARENA": {
+   "동2문": 0.493,
+   "북2문": 0.275,
+   "남2문": 0.153,
+   "서2문": 0.033
+  }
+ },
+ "cars_per_audience": {
+  "KSPO_DOME": 0.05,
+  "OLYMPIC_HALL": 0.046,
+  "TICKETLINK_ARENA": 0.112
+ },
+ "test_proxy": {
+  "base1": {
+   "peak_mape": 26.3,
+   "clear_err_min": 23.8,
+   "curve_mae": 30.6
+  },
+  "base3": {
+   "peak_mape": 22.1,
+   "clear_err_min": 23.8,
+   "curve_mae": 32.9
+  },
+  "lgbm": {
+   "peak_mape": 27.8,
+   "clear_err_min": 16.2,
+   "curve_mae": 40.1
+  },
+  "lgbm_noevent": {
+   "peak_mape": 32.4,
+   "clear_err_min": 21.2,
+   "curve_mae": 31.9
+  },
+  "lgbm_minus_base3_peak_ape_ci95": [
+   -4.9,
+   19.8
+  ]
+ },
+ "out_of_sample": {
+  "base1": {
+   "peak_mape": 26.3,
+   "clear_err_min": 23.8,
+   "curve_mae": 30.6
+  },
+  "base3": {
+   "peak_mape": 22.1,
+   "clear_err_min": 23.8,
+   "curve_mae": 32.9
+  },
+  "lgbm": {
+   "peak_mape": 27.8,
+   "clear_err_min": 16.2,
+   "curve_mae": 40.1
+  },
+  "lgbm_noevent": {
+   "peak_mape": 32.4,
+   "clear_err_min": 21.2,
+   "curve_mae": 31.9
+  },
+  "lgbm_minus_base3_peak_ape_ci95": [
+   -4.9,
+   19.8
+  ]
+ },
+ "test_actual_audience_ref": {
+  "base1": {
+   "peak_mape": 26.3,
+   "clear_err_min": 23.8,
+   "curve_mae": 30.6
+  },
+  "base3": {
+   "peak_mape": 24.8,
+   "clear_err_min": 23.8,
+   "curve_mae": 33.0
+  },
+  "lgbm": {
+   "peak_mape": 27.2,
+   "clear_err_min": 17.5,
+   "curve_mae": 39.4
+  },
+  "lgbm_noevent": {
+   "peak_mape": 32.4,
+   "clear_err_min": 21.2,
+   "curve_mae": 31.9
+  },
+  "lgbm_minus_base3_peak_ape_ci95": [
+   -9.9,
+   18.8
+  ]
+ },
+ "train_in_sample_ref": {
+  "base1": {
+   "peak_mape": 29.7,
+   "clear_err_min": 38.0,
+   "curve_mae": 39.0
+  },
+  "base3": {
+   "peak_mape": 29.9,
+   "clear_err_min": 33.8,
+   "curve_mae": 37.3
+  },
+  "lgbm": {
+   "peak_mape": 16.5,
+   "clear_err_min": 12.1,
+   "curve_mae": 13.2
+  },
+  "lgbm_noevent": {
+   "peak_mape": 19.8,
+   "clear_err_min": 14.4,
+   "curve_mae": 16.2
+  },
+  "lgbm_minus_base3_peak_ape_ci95": [
+   -24.4,
+   -4.9
+  ]
+ },
+ "service_model": "base3",
+ "nudge_simulation": {
+  "10%": {
+   "peak_15min_reduction_pct": 4.6,
+   "peak_15min_reduction_pct_median": 6.1,
+   "n_bundles": 59
+  },
+  "20%": {
+   "peak_15min_reduction_pct": 7.6,
+   "peak_15min_reduction_pct_median": 6.3,
+   "n_bundles": 59
+  },
+  "30%": {
+   "peak_15min_reduction_pct": 8.1,
+   "peak_15min_reduction_pct_median": 3.7,
+   "n_bundles": 59
+  }
+ }
+}

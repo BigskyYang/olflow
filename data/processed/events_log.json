@@ -1,0 +1,77 @@
+{
+ "kopis_performances": 322,
+ "unparsed_guidance": [],
+ "runtime_missing_instances": 249,
+ "runtime_filled_by_kscperf": 249,
+ "kscperf_runtime_median_by_venue": {
+  "KSPO_DOME": 120.0,
+  "K_ART_HALL": 120.0,
+  "MUSE_LIVE": 120.0,
+  "OLYMPIC_HALL": 120.0,
+  "OUTDOOR_88": 120.0,
+  "OUTDOOR_LAKE": 120.0,
+  "TICKETLINK_ARENA": 120.0,
+  "WOORI_ART_HALL": 120.0
+ },
+ "kscperf_rows_with_runtime": 1172,
+ "instances": 2477,
+ "by_split": {
+  "future": 703,
+  "pre2025": 632,
+  "late2025": 534,
+  "train": 475,
+  "test": 133
+ },
+ "by_venue": {
+  "MUSE_LIVE": 918,
+  "WOORI_ART_HALL": 845,
+  "KSPO_DOME": 300,
+  "OLYMPIC_HALL": 259,
+  "TICKETLINK_ARENA": 131,
+  "OUTDOOR_88": 21,
+  "OUTDOOR_LAKE": 3
+ },
+ "audience_known_2025": 235,
+ "audience_method": {
+  "cpm009_bundle_split": 136,
+  "cpm009_single": 99
+ },
+ "occupancy_train_median_by_venue": {
+  "KSPO_DOME": 0.63,
+  "OLYMPIC_HALL": 0.917,
+  "OUTDOOR_88": 1.2,
+  "TICKETLINK_ARENA": 0.64,
+  "WOORI_ART_HALL": 0.177
+ },
+ "concurrent_instances": 1132,
+ "title_en_matched_major_shows": "173/289",
+ "multi_day_festival_instances": 20,
+ "bundle_days": 136,
+ "bundle_days_matched": 124,
+ "unmatched_bundles_sample": [
+  "2025-01-01 | 김희재 콘서트 HEERE WE GO | 2700",
+  "2025-01-04 | 김희재 콘서트 HEERE WE GO | 2700",
+  "2025-01-05 | 김희재 콘서트 HEERE WE GO | 2700",
+  "2025-02-14 | 2025 TWS 1ST FANMEETING 〈42:CLUB〉 IN SEOUL | 3000",
+  "2025-03-06 | KEHLANI - CRASH WORLD TOUR in Seoul | 4382",
+  "2025-05-30 | 제17회 서울재즈페스티벌 2025 | 15000",
+  "2025-05-31 | 제17회 서울재즈페스티벌 2025 | 15000",
+  "2025-06-01 | 제17회 서울재즈페스티벌 2025 | 15000",
+  "2025-06-08 | 2025 ILLIT GLITTER DAY IN SEOUL | 2500",
+  "2025-06-14 | 뷰티풀 민트 라이프 2025 | 14000",
+  "2025-06-15 | 뷰티풀 민트 라이프 2025 | 14000",
+  "2025-07-25 | 2025 WINNER CONCERT ［IN OUR CIRCLE］ | 2718",
+  "2025-08-16 | 2025 TAEMIN FANMEETING [CLASS-MATE] | 3000",
+  "2025-08-22 | SUPER JUNIOR 20th Anniversary TOUR 〈SUPER SHOW 10〉 in SEOUL | 6000",
+  "2025-09-13 | KB 조이올팍 페스티벌 2025 | 14696",
+  "2025-09-14 | Gen Hoshino presents MAD HOPE Asia Tour in SEOUL | 2700",
+  "2025-09-14 | KB 조이올팍 페스티벌 2025 | 14696",
+  "2025-09-14 | KB 조이올팍 페스티벌 2025\n, Gen Hoshino presents MAD HOPE Asia Tour in SEOUL | 17396",
+  "2025-10-17 | 비보쇼 with Friends | 2833",
+  "2025-10-18 | 그랜드 민트 페스티벌 2025 | 15000",
+  "2025-10-18 | 그랜드 민트 페스티벌 2025\n, 비보쇼 with Friends | 17833",
+  "2025-10-19 | 그랜드 민트 페스티벌 2025 | 15000",
+  "2025-10-19 | 그랜드 민트 페스티벌 2025\n, 비보쇼 with Friends | 17834"
+ ],
+ "unmatched_bundles_count": 23
+}

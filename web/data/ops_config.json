@@ -1,0 +1,74 @@
+{
+ "_note": "Display/decision rules (not data). Tune with the operating agency.",
+ "status_thresholds_min": {
+  "light_max": 10,
+  "moderate_max": 20
+ },
+ "recommend": {
+  "_note": "A screen keeps its 1st-priority gate unless another candidate gate's max wait is shorter by >= min_gap_min. Interval separation is off: per-gate intervals are derived from the total curve and are too wide to ever separate (0% recommendations). Basis: analysis/out/gate_rank_check.json (frequency 29% at 5 min; July out-of-sample: forecast-best gate = observed-best gate in 24/24 checkpoints). If >= herding_warn_screens screens guide to the same gate, the console shows a herding warning.",
+  "min_gap_min": 5,
+  "require_interval_separation": false,
+  "herding_warn_screens": 2
+ },
+ "signage_refresh_sec": 60,
+ "ops_poll_sec": 5,
+ "ops_fail_after_sec": 30,
+ "heartbeat_sec": 10,
+ "heartbeat_ok_within_sec": 30,
+ "live_value_stale_min": 10,
+ "event_active_after_end_min": 180,
+ "stale_after_sec": 300,
+ "recommended_panel": {
+  "min_inch": 75,
+  "preferred_inch": 86,
+  "viewing_distance_m": 15
+ },
+ "weather_value_stale_min": 130,
+ "scenes": {
+  "_note": "Signage scene rotation defaults. One message per scene; Korean loop then English loop. Durations in seconds.",
+  "order": [
+   "gates",
+   "flow",
+   "wait"
+  ],
+  "durations": {
+   "gates": 8,
+   "flow": 8,
+   "wait": 6
+  },
+  "english": true,
+  "fade_ms": 400
+ },
+ "flow": {
+  "_note": "Signage 'flow' scene. Status at departure time t = max over candidate gates of (forecast cars still to exit after t x gate share / gate saturation rate), mapped with status_thresholds_min. Same definition as max_wait_min in the contract.",
+  "from_min": -30,
+  "to_min": 150
+ },
+ "demo": {
+  "from_min": -30,
+  "to_min": 150,
+  "step_min": 5,
+  "play_interval_ms": 1000
+ },
+ "park_hours": {
+  "_note": "FAQ 이용시간: 도보 05~22시, 평화의광장·만남의광장 지역은 24시까지; 22시 이후 두 광장 외 공원 안쪽 출입 금지.",
+  "open": 5,
+  "inner_close": 22,
+  "plaza_close": 24
+ },
+ "rose_bloom_months": [
+  5,
+  6,
+  9,
+  10
+ ],
+ "ops_poll_fast_sec": 10,
+ "ops_poll_slow_sec": 60,
+ "show_window": {
+  "_note": "Signage shows exit guidance only from start-60 min to end+180 min (and ops polling is fast in this window).",
+  "before_start_min": 60,
+  "after_end_min": 180
+ },
+ "city_value_stale_min": 20,
+ "_status_basis": "2026-12-01 실데이터 예보 279개 × 3출구 × 3시점의 최대 대기 분포(P25 9분, P50 13분, P75 17분, P90 22분)에 맞춰 여유 ≤10분, 보통 ≤20분, 붐빔 >20분으로 조정(대략 3:5.5:1.5로 갈림)."
+}

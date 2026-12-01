@@ -1,0 +1,127 @@
+{
+ "_note": "Coordinates: 'osm' = matched to an OpenStreetMap node/way of the same name (© OpenStreetMap contributors, ODbL); approx=true = placeholder, not verified.",
+ "center": {
+  "lat": 37.5195,
+  "lng": 127.1225
+ },
+ "gates": [
+  {
+   "id": "E2",
+   "name": "동2문",
+   "name_en": "East Gate 2",
+   "lat": 37.5196,
+   "lng": 127.1306,
+   "approx": true,
+   "coord_source": "미확인 근사값 (OSM Overpass 재확인 2026-12-01: '동2문' 노드·게이트·주차 출입구 없음)"
+  },
+  {
+   "id": "N2",
+   "name": "북2문",
+   "name_en": "North Gate 2",
+   "lat": 37.5241,
+   "lng": 127.128,
+   "approx": false,
+   "coord_source": "OSM node 2477239844 '올림픽공원북2문' (정류장 기준, 출구와 수십 m 차이 가능)"
+  },
+  {
+   "id": "S2",
+   "name": "남2문",
+   "name_en": "South Gate 2",
+   "lat": 37.5145,
+   "lng": 127.122,
+   "approx": false,
+   "coord_source": "OSM node 357888238 '올림픽공원남2문' (정류장 기준, 출구와 수십 m 차이 가능)"
+  }
+ ],
+ "stations": [
+  {
+   "id": "olympicpark",
+   "name": "올림픽공원역 (5·9호선)",
+   "name_en": "Olympic Park Stn (Line 5, 9)",
+   "lat": 37.5165,
+   "lng": 127.1309,
+   "approx": true,
+   "coord_source": "OSM '올림픽공원역' 버스정류장 노드 근처"
+  },
+  {
+   "id": "mongchon",
+   "name": "몽촌토성역 (8호선)",
+   "name_en": "Mongchontoseong Stn (Line 8)",
+   "lat": 37.5186,
+   "lng": 127.1131,
+   "approx": true,
+   "coord_source": "OSM '몽촌토성역' 버스정류장 노드 근처"
+  }
+ ],
+ "venues": [
+  {
+   "code": "KSPO_DOME",
+   "name": "KSPO DOME",
+   "name_en": "KSPO DOME",
+   "lat": 37.5192,
+   "lng": 127.1275,
+   "approx": false,
+   "coord_source": "OSM '올림픽체조경기장' stadium"
+  },
+  {
+   "code": "TICKETLINK_ARENA",
+   "name": "티켓링크 라이브 아레나",
+   "name_en": "Ticketlink Live Arena",
+   "lat": 37.5174,
+   "lng": 127.1264,
+   "approx": false,
+   "coord_source": "OSM way 75956853 'SK올림픽핸드볼경기장'"
+  },
+  {
+   "code": "OLYMPIC_HALL",
+   "name": "올림픽홀",
+   "name_en": "Olympic Hall",
+   "lat": 37.5147,
+   "lng": 127.1276,
+   "approx": false,
+   "coord_source": "OSM '올림픽홀' theatre"
+  },
+  {
+   "code": "WOORI_ART_HALL",
+   "name": "우리금융아트홀",
+   "name_en": "Woori Financial Art Hall",
+   "lat": 37.5185,
+   "lng": 127.1281,
+   "approx": true,
+   "coord_source": "미확인 근사값"
+  },
+  {
+   "code": "MUSE_LIVE",
+   "name": "뮤즈라이브",
+   "name_en": "MUSE LIVE",
+   "lat": 37.515,
+   "lng": 127.127,
+   "approx": true,
+   "coord_source": "미확인 근사값"
+  },
+  {
+   "code": "OUTDOOR_88",
+   "name": "88잔디마당",
+   "name_en": "88 Lawn",
+   "lat": 37.519,
+   "lng": 127.125,
+   "approx": false,
+   "coord_source": "OSM way 469354406 '88잔디마당'"
+  },
+  {
+   "code": "OUTDOOR_LAKE",
+   "name": "수변무대",
+   "name_en": "Lakeside stage",
+   "lat": 37.5212,
+   "lng": 127.1255,
+   "approx": false,
+   "coord_source": "OSM way 609827759 '88호수 수변무대'"
+  }
+ ],
+ "bbox": {
+  "south": 37.5115,
+  "north": 37.526,
+  "west": 127.1095,
+  "east": 127.1335
+ }
+}

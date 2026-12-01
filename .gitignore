@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+data/raw/
+data/interim/
+*.parquet
+node_modules/
+.vercel/
+__pycache__/
+
+# 로컬 전용(내부 작업 문서·검토 캡처·백업, 공개 저장소 제외)
+_private/
+.claude/
+analysis/out/run.log
