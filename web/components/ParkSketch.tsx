@@ -37,6 +37,42 @@ const ringPath = (ring: number[][]) =>
 const PARK_D = SHAPE.park ? ringPath(SHAPE.park) : null;
 const LAKES_D = SHAPE.lakes.map((l) => ringPath(l.ring));
 
+// Free OpenStreetMap standard tiles (no API key; attribution required, light use only).
+// Toned down with a CSS filter per theme so our own labels and pins stay dominant. Tiles are
+// placed in sketch coordinates; over a park-sized area the Web Mercator vs. linear-latitude
+// difference is negligible.
+const TILE_FILTER = {
+  dark: "invert(1) hue-rotate(180deg) grayscale(0.6) brightness(0.75) contrast(0.9)",
+  light: "grayscale(0.35) brightness(1.04) contrast(0.92)",
+};
+const TILE_OPACITY = { dark: 0.6, light: 0.8 };
+const TZ = 16;
+const TN = 2 ** TZ;
+const lng2tx = (lng: number) => ((lng + 180) / 360) * TN;
+const lat2ty = (lat: number) => {
+  const r = (lat * Math.PI) / 180;
+  return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * TN;
+};
+const tx2lng = (x: number) => (x / TN) * 360 - 180;
+const ty2lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / TN))) * 180) / Math.PI;
+const unpx = (x: number, y: number) => ({ lng: BB.west + (x / W) * (BB.east - BB.west), lat: BB.north - (y / H) * (BB.north - BB.south) });
+
+function tilesFor(vb: { x: number; y: number; w: number; h: number }) {
+  const nw = unpx(vb.x, vb.y);
+  const se = unpx(vb.x + vb.w, vb.y + vb.h);
+  const [x0, x1] = [Math.floor(lng2tx(nw.lng)), Math.floor(lng2tx(se.lng))];
+  const [y0, y1] = [Math.floor(lat2ty(nw.lat)), Math.floor(lat2ty(se.lat))];
+  const out: { key: string; href: string; x: number; y: number; w: number; h: number }[] = [];
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) return out; // safety cap
+  for (let tx = x0; tx <= x1; tx++)
+    for (let ty = y0; ty <= y1; ty++) {
+      const a = px({ lat: ty2lat(ty), lng: tx2lng(tx) });
+      const b = px({ lat: ty2lat(ty + 1), lng: tx2lng(tx + 1) });
+      out.push({ key: `${tx}-${ty}`, href: `https://tile.openstreetmap.org/${TZ}/${tx}/${ty}.png`, x: a.x, y: a.y, w: b.x - a.x + 0.6, h: b.y - a.y + 0.6 });
+    }
+  return out;
+}
+
 const THEME = {
   dark: { bg: "#13233A", park: "#1B2F4C", lake: "#21406A", ink: "#FFFFFF", sub: "#C3CEDC", halo: "#13233A", land: "#5B6B84", station: "#8FA3BF", hi: "#FFD400", here: "#FFFFFF" },
   light: { bg: "#EEF2F8", park: "#DDE6F2", lake: "#C7D8EE", ink: "#111827", sub: "#4B5563", halo: "#EEF2F8", land: "#94A3B8", station: "#64748B", hi: "#E5B800", here: "#1E3A8A" },
@@ -69,6 +105,7 @@ export function ParkSketch({
   focus = false,
   routeTo = null,
   recCar = false,
+  basemap = true,
 }: {
   theme?: "dark" | "light";
   origin?: SketchPoint | null;
@@ -92,6 +129,8 @@ export function ParkSketch({
   routeTo?: { lat: number; lng: number } | null;
   /** put a car glyph in the recommended gate pin (pedestrian screens) */
   recCar?: boolean;
+  /** draw free OSM-based basemap tiles under the sketch */
+  basemap?: boolean;
 }) {
   const T = THEME[theme];
   const pal = theme === "dark" ? STATUS_COLOR : STATUS_COLOR_LIGHT;
@@ -207,10 +246,24 @@ export function ParkSketch({
     <svg viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} className={className} role="img" aria-label={title} preserveAspectRatio="xMidYMid meet">
       <title>{title}</title>
       <rect x={vb.x - 2000} y={vb.y - 2000} width={vb.w + 4000} height={vb.h + 4000} fill={T.bg} />
-      {PARK_D && <path d={PARK_D} fill={T.park} />}
-      {LAKES_D.map((d, i) => (
-        <path key={i} d={d} fill={T.lake} />
-      ))}
+      {basemap &&
+        (
+          <g style={{ filter: TILE_FILTER[theme] }} opacity={TILE_OPACITY[theme]} aria-hidden>
+            {tilesFor(vb).map((t) => (
+              <image key={t.key} href={t.href} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio="none" />
+            ))}
+          </g>
+        )}
+      {basemap ? (
+        PARK_D && <path d={PARK_D} fill={T.park} opacity={0.35} />
+      ) : (
+        <>
+          {PARK_D && <path d={PARK_D} fill={T.park} />}
+          {LAKES_D.map((d, i) => (
+            <path key={i} d={d} fill={T.lake} />
+          ))}
+        </>
+      )}
 
       {/* north */}
       <g transform={`translate(${vb.x + vb.w - 60 * Math.max(1, scale * 0.8)},${vb.y + 70 * Math.max(1, scale * 0.8)})`} aria-hidden>
