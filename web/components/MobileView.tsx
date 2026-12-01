@@ -257,7 +257,7 @@ export function MobileView() {
                 <span className={`rounded-md px-1.5 ${best ? "bg-sign-hi" : "ring-2 ring-[#E5B800]"}`}>{gateName(recId, lang)}</span>
                 {!best && <span className="ml-1 align-middle text-[12px] font-semibold text-ink-2">{lang === "ko" ? "이 근처 출구" : "nearby exit"}</span>}
                 <span className="block text-[15px] font-semibold text-ink-2">
-                  {lang === "ko" ? `출차 대기 최대 약 ${recOpt.max_wait_min}분` : `Exit wait up to ~${recOpt.max_wait_min} min`}
+                  {lang === "ko" ? `출차 대기 최대 약 ${recOpt.max_wait_min}분` : `Exit wait up to about ${recOpt.max_wait_min} min`}
                 </span>
               </>
             ) : d.kind === "none" && d.why === "clear" ? (
@@ -311,18 +311,18 @@ export function MobileView() {
             {selLater && (
               <p className="tnum text-right text-sm font-semibold text-[#B45309]">
                 {lang === "ko" ? "30분 뒤" : "+30 min"}
-                <span className="block text-2xl">{lang === "ko" ? `최대 약 ${selLater.max_wait_min}분` : `up to ~${selLater.max_wait_min} min`}</span>
+                <span className="block text-2xl">{lang === "ko" ? `최대 약 ${selLater.max_wait_min}분` : `up to about ${selLater.max_wait_min} min`}</span>
               </p>
             )}
           </div>
         )}
         <MiniCurve values={offs.map((o) => optionAt(sel.gate, o)?.max_wait_min ?? 0)} offsets={offs} curOff={curOff} status={selNow ? statusOf(selNow.max_wait_min) : "moderate"} />
-        <p className="tnum text-[13px] text-ink-2">{lang === "ko" ? `남은 공연 차량 약 ${selNow?.remaining_cars ?? "–"}대` : `~${selNow?.remaining_cars ?? "–"} show cars left`}</p>
+        <p className="tnum text-[13px] text-ink-2">{lang === "ko" ? `남은 공연 차량 약 ${selNow?.remaining_cars ?? "–"}대` : `about ${selNow?.remaining_cars ?? "–"} show cars left`}</p>
 
         {/* full: while you wait */}
         <div className="mt-6 flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">{t("event.wait")}</h2>
-          {city?.ok && (
+          {city?.ok && at === null && (
             <span className="flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1.5 text-[13px]">
               <span className="text-ink-2">{lang === "ko" ? "공원 인구" : "Park"}</span>
               <CrowdLevel level={city.congestion_level} lang={lang} />
@@ -361,7 +361,7 @@ export function MobileView() {
                   <p className="font-bold">{lang === "en" ? s.name_en : s.name}</p>
                   <p className="text-[13px] text-ink-2">
                     {lang === "en" ? s.open_note_en : s.open_note}
-                    {s.id === "rose" && ROSE_NAMES.length > 0 && ` · ${ROSE_NAMES[Number(date.slice(8, 10)) % ROSE_NAMES.length]}`}
+                    {s.id === "rose" && lang === "ko" && ROSE_NAMES.length > 0 && ` · ${ROSE_NAMES[Number(date.slice(8, 10)) % ROSE_NAMES.length]}`}
                   </p>
                 </div>
               </li>

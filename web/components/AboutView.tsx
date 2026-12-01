@@ -70,7 +70,7 @@ const METHOD: L[] = [
   },
   {
     ko: "출구별 '아직 출차하지 않은 공연 차량'은 남은 차량 × 해당 출구 이용 비율이고, '최대 약 M분'은 이를 출구의 포화 처리율로 나눈 값입니다. 한 사람 기준 대기의 상한입니다.",
-    en: "\"Show cars still to exit\" per gate = remaining cars × gate share; \"up to ~M min\" divides that by the gate's saturation flow. It is an upper bound for one driver.",
+    en: "\"Show cars still to exit\" per gate = remaining cars × gate share; \"up to about M min\" divides that by the gate's saturation flow. It is an upper bound for one driver.",
   },
   {
     ko: "원천이 온전한 2025년 3~7월을 썼고, 시간순으로 3~6월 학습 · 7월 표본 외 검증으로 나눴습니다(8월 이후 원천 잘림). 검증에는 운영과 같게 좌석 기반 추정 관객 수를 넣습니다.",
@@ -143,8 +143,8 @@ export function AboutView({ metrics }: { metrics: unknown | null }) {
         </h2>
         <p className="text-sm text-ink-2">
           {lang === "ko"
-            ? `${PANEL.min_inch}″ 이상(가능하면 ${PANEL.preferred_inch}″), 약 ${PANEL.viewing_distance_m} m 거리에서 읽히도록 출구명·대기 시간은 110px 이상, 영문은 국문의 60% 이상으로 표시합니다. 가로(1920×1080)와 세로(1080×1920, ?layout=portrait)를 지원합니다.`
-            : `${PANEL.min_inch}″ or larger (${PANEL.preferred_inch}″ preferred). Gate names and minutes ≥110px, English ≥60% of Korean, for reading at about ${PANEL.viewing_distance_m} m. Landscape and portrait (?layout=portrait) supported.`}
+            ? `${PANEL.min_inch}″ 이상(가능하면 ${PANEL.preferred_inch}″), 약 ${PANEL.viewing_distance_m} m 거리에서 읽히도록 출구명·대기 시간은 96px(가로 1920×1080 기준), 영문은 국문의 60% 이상으로 표시합니다. 가로(1920×1080)와 세로(1080×1920, ?layout=portrait)를 지원합니다.`
+            : `${PANEL.min_inch}″ or larger (${PANEL.preferred_inch}″ preferred). Gate names and minutes 96px (at 1920×1080), English ≥60% of Korean, for reading at about ${PANEL.viewing_distance_m} m. Landscape and portrait (?layout=portrait) supported.`}
         </p>
       </section>
 

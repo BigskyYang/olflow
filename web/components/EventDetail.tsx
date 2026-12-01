@@ -6,7 +6,7 @@ import { useT } from "./LangProvider";
 import { ParkMap, type MapPoints } from "./ParkMap";
 import { addMinutesIso, fmtDate, fmtNumber, fmtTime, inSeason } from "@/lib/format";
 import type { DictKey } from "@/lib/i18n";
-import { isMock } from "@/lib/olflow";
+import { candidateGates, isMock } from "@/lib/olflow";
 import type { Forecast, ParkSpot } from "@/lib/types";
 
 function Section({ id, title, desc, children }: { id: string; title: string; desc?: string; children: React.ReactNode }) {
@@ -71,16 +71,17 @@ export function EventDetail({ fc, spots, points }: { fc: Forecast; spots: ParkSp
 
       <Section id="depart" title={t("event.depart")}>
         <div className="space-y-4">
-          {fc.gates.map((g) => (
+          {candidateGates(fc).map(({ gate: g }) => (
             <article key={g.gate} className="rounded-xl border border-line p-3">
               <h3 className="font-semibold">
                 {(() => {
                   const p = lang === "en" ? points.gates.find((x) => g.gate.startsWith(x.name)) : undefined;
-                  return p ? `${p.name_en} (${g.gate})` : g.gate;
+                  const ko = g.gate.replace(/출구$/, "");
+                  return p ? `${p.name_en} (${ko})` : ko;
                 })()}
               </h3>
               <p className="mb-2 text-xs text-ink-2">
-                {Math.round(g.share * 100)}% · {g.sat_rate_per_min}/min
+                {t("event.depart.gateMeta", { share: Math.round(g.share * 100), rate: g.sat_rate_per_min })}
               </p>
               <ul className="space-y-2">
                 {offsets.map((off) => {
@@ -134,7 +135,12 @@ export function EventDetail({ fc, spots, points }: { fc: Forecast; spots: ParkSp
       <ParkMap points={points} spots={spots} venueCode={fc.venue_code} title={t("event.map")} />
 
       <p className="text-xs text-ink-2">
-        {fc.model.name} · {fc.model.version}
+        {fc.model.name === "baseline3"
+          ? lang === "ko"
+            ? "예보 모형: 장소별 평균 곡선 × 관객 규모"
+            : "Forecast model: venue curve × audience size"
+          : fc.model.name}{" "}
+        · {lang === "ko" ? "생성" : "built"} {fc.model.version}
       </p>
     </div>
   );

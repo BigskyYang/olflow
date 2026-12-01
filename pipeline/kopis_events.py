@@ -3,6 +3,7 @@
 출력: data/interim/kopis_halls.json, data/interim/kopis_perf.parquet
 출처 표기 의무: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)
 """
+import html
 import re, json, time, calendar
 from pathlib import Path
 import requests
@@ -68,7 +69,7 @@ for i, (pid, hall) in enumerate(ids.items()):
         continue
     d = d[0]
     recs.append({
-        "mt20id": pid, "hall_id": hall, "title": d.get("prfnm"), "from": d.get("prfpdfrom"), "to": d.get("prfpdto"),
+        "mt20id": pid, "hall_id": hall, "title": html.unescape(d.get("prfnm") or ""), "from": d.get("prfpdfrom"), "to": d.get("prfpdto"),
         "fcltynm": d.get("fcltynm"), "runtime": d.get("prfruntime"), "dtguidance": d.get("dtguidance"),
         "genre": d.get("genrenm"), "state": d.get("prfstate"), "cast": d.get("prfcast"),
     })

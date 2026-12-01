@@ -65,7 +65,7 @@ function Tile({ href, img, title, className = "", newTab }: { href: string; img:
       className={`group flex flex-col overflow-hidden rounded-[24px] bg-[#E2E9F4] ring-1 ring-line ${className}`}
     >
       <span className="block min-h-0 flex-1 overflow-hidden">
-        <Image src={img.src} alt="" width={img.w} height={img.h} className="h-full w-full object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.02]" />
+        <Image src={img.src} alt="" width={img.w} height={img.h} className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]" />
       </span>
       <span className="flex shrink-0 items-center border-t border-line bg-white px-4 py-3 text-sm font-bold text-ink">{title} →</span>
     </Link>
