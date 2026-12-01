@@ -24,10 +24,10 @@ src = src.split("## [제출 직전 일괄 제거·확인 목록]")[0].rstrip().r
 # 2) 구현값과 맞추기
 src = re.sub(r"−30\s*~\s*\+120분", "−30~+150분", src)
 
-# 3) TBD 채우기 (배포 후 사용자 기재 항목은 대괄호 자리표시로 남김)
+# 3) TBD 채우기 (배포 주소·저장소 제출 방식)
 FILL = {
-    "【TBD: 데모 URL】": "「배포 주소 기재」",
-    "【TBD: 저장소 URL 또는 제출 방식】": "「저장소 주소 또는 제출 방식 기재」",
+    "【TBD: 데모 URL】": "https://olflow.vercel.app",
+    "【TBD: 저장소 URL 또는 제출 방식】": "GitHub 비공개 저장소로 관리, 심사·운영기관 요청 시 열람 권한 제공",
 }
 for k, v in FILL.items():
     src = src.replace(k, v)
