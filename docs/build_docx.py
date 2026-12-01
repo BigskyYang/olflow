@@ -40,7 +40,7 @@ CAP = {
     3: "〈그림 3〉 2025년 7월 표본 외 검증 공연의 예측·실측 출차 곡선",
     4: "〈그림 4〉 시스템 구성도",
 }
-WID = {1: "8cm", 2: "10.5cm", 3: "11.5cm", 4: "10cm"}
+WID = {1: "8cm", 2: "10.5cm", 3: "11.5cm", 4: "9cm"}
 src = re.sub(r"【그림 (\d)[^】]*】", lambda m: f"![{CAP[int(m.group(1))]}](figures/fig{m.group(1)}.png){{width={WID[int(m.group(1))]}}}", src)
 
 # 5) 요약서는 1쪽: 상세 기획서 앞에서 쪽 나눔
@@ -160,6 +160,9 @@ def patch_out(name, data):
     # 표 행이 쪽 경계에서 잘리지 않도록
     d = d.replace("<w:trPr>", "<w:trPr><w:cantSplit/>")
     d = re.sub(r"<w:tr>(?!<w:trPr>)", "<w:tr><w:trPr><w:cantSplit/></w:trPr>", d)
+    # 표 머리글 행은 다음 행과 함께(제목·머리글만 쪽 끝에 남지 않도록)
+    d = re.sub(r"<w:tr>(?:(?!</w:tr>).)*?<w:tblHeader[^>]*/>(?:(?!</w:tr>).)*?</w:tr>",
+               lambda m: m.group(0).replace("<w:pPr>", "<w:pPr><w:keepNext/>"), d, flags=re.S)
     d = re.sub(r"<w:pgSz [^>]*/>", "", d)
     d = re.sub(r"<w:pgMar [^>]*/>", "", d)
     if "<w:sectPr" in d:
