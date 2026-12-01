@@ -10,8 +10,12 @@ import { kakaoRouteUrl, walkMinutes } from "@/lib/geo";
 import { candidateGates, currentOffset, decide, gateName, inShowWindow, isMock, offsetsOf, optionAt, overallReductionPct, screenById, statusOf, STATUS_COLOR_LIGHT } from "@/lib/olflow";
 import { availableSpots, closedSpots } from "@/lib/spots";
 import roseNames from "@/data/rose_names.json";
+import parkingLots from "@/data/parking_lots.json";
 
 const ROSE_NAMES = roseNames as string[];
+type Lot = { id: string; name: string; name_en: string; lat: number; lng: number; approx: boolean; gate_priority: GateId[] };
+const LOTS = parkingLots.lots as Lot[];
+const LOT_KEY = "olflow.lot";
 import type { GateId, LiveCity, Status } from "@/lib/types";
 import { useFeed, useNow } from "@/lib/useFeed";
 import { useOpsState } from "@/lib/useOpsState";
@@ -144,6 +148,25 @@ export function MobileView() {
   const [snap, setSnap] = useState(initialSnap);
   const [pick, setPick] = useState<GateId | null>(null);
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  // Parked lot (optional): its nearest-gate order replaces the sign's when chosen.
+  const [lotId, setLotId] = useState<string | null>(() => {
+    const q = sp.get("lot");
+    if (q) return q;
+    try {
+      return typeof window === "undefined" ? null : window.localStorage.getItem(LOT_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const chooseLot = (id: string | null) => {
+    setLotId(id);
+    try {
+      if (id) window.localStorage.setItem(LOT_KEY, id);
+      else window.localStorage.removeItem(LOT_KEY);
+    } catch {
+      /* storage unavailable: keep in memory only */
+    }
+  };
   const [geoErr, setGeoErr] = useState(false);
 
   if (ops.state.emergency) {
@@ -186,7 +209,8 @@ export function MobileView() {
     );
   }
 
-  const d = decide(fc, curOff, published?.recommend ?? "auto", screen?.gate_priority ?? null);
+  const lot = LOTS.find((l) => l.id === lotId) ?? null;
+  const d = decide(fc, curOff, published?.recommend ?? "auto", lot?.gate_priority ?? screen?.gate_priority ?? null);
   const recId: GateId | null = d.kind === "gate" ? d.gate : null;
   const status: Partial<Record<GateId, Status>> = {};
   for (const g of gates) {
@@ -229,8 +253,14 @@ export function MobileView() {
           theme="light"
           focus
           title={lang === "ko" ? "출구 위치" : "Exit locations"}
-          origin={origin ? { id: "here", label: "", lat: origin.lat, lng: origin.lng, approx: me ? false : screen?.approx } : null}
-          hereLabel={lang === "ko" ? (me ? "내 위치" : "안내판") : me ? "You" : "Sign"}
+          origin={
+            lot
+              ? { id: "here", label: "", lat: lot.lat, lng: lot.lng, approx: lot.approx }
+              : origin
+                ? { id: "here", label: "", lat: origin.lat, lng: origin.lng, approx: me ? false : screen?.approx }
+                : null
+          }
+          hereLabel={lot ? (lang === "ko" ? "내 차" : "Your car") : lang === "ko" ? (me ? "내 위치" : "안내판") : me ? "You" : "Sign"}
           gates={sketchGates(lang, status, recId)}
           landmarks={sketchLandmarks(lang, [fc.venue_code])}
           stations={sketchStations(lang)}
@@ -278,6 +308,22 @@ export function MobileView() {
           )}
         </div>
         {d.kind === "none" && d.why !== "clear" && pct !== null && <p className="tnum mt-1 text-sm font-semibold text-ink-2">{t("m.pct", { p: pct })}</p>}
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <span className="shrink-0 font-semibold text-ink-2">{lang === "ko" ? "주차한 곳" : "Parked at"}</span>
+          <select
+            value={lot?.id ?? ""}
+            onChange={(e) => chooseLot(e.target.value || null)}
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-canvas px-3 font-semibold text-ink"
+          >
+            <option value="">{lang === "ko" ? "선택 안 함 (안내판 기준)" : "Not set (nearest to sign)"}</option>
+            {LOTS.map((l) => (
+              <option key={l.id} value={l.id}>
+                {lang === "ko" ? l.name : l.name_en}
+                {l.approx ? (lang === "ko" ? " (위치 대략)" : " (approx.)") : ""}
+              </option>
+            ))}
+          </select>
+        </label>
         <p className="tnum mt-1 flex flex-wrap items-center gap-2 text-[12px] text-ink-2">
           {nowT < 0 && <span>{lang === "ko" ? `종료 ${fc.sched_end_ts.slice(11, 16)} 예정 · 종료 직후 예상` : `Ends ${fc.sched_end_ts.slice(11, 16)} (planned) · forecast for right after`}</span>}
           {mock && <span className="rounded border border-line px-1.5 py-0.5">{lang === "ko" ? "샘플 데이터" : "Sample data"}</span>}
