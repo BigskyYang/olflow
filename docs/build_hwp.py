@@ -20,13 +20,16 @@ src_path, out_path = Path(sys.argv[1]), Path(sys.argv[2])
 doc = HwpxDocument.open(str(src_path))
 S = doc.styles
 
-# ---------- styles (template body: 맑은 고딕 11pt black = charPr 59, content cell para = paraPr 30)
-BODY = S.ensure_run(size=10.5, color="#000000", base_char_pr_id_ref=59)
-BOLD = S.ensure_run(size=10.5, bold=True, color="#000000", base_char_pr_id_ref=59)
-SUB = S.ensure_run(size=11, bold=True, color="#1F3864", base_char_pr_id_ref=59)
-SMALL = S.ensure_run(size=9.5, color="#000000", base_char_pr_id_ref=59)
-SMALLB = S.ensure_run(size=9.5, bold=True, color="#000000", base_char_pr_id_ref=59)
-CAP = S.ensure_run(size=9.5, color="#404040", base_char_pr_id_ref=59)
+# ---------- styles
+# The form's black body style (charPr 59) is bold; its gray guidance style (charPr 71) is regular.
+# Base every run on 71 and set weight/colour explicitly so body text is not bold.
+BASE = 71
+BODY = S.ensure_run(size=10.5, bold=False, color="#000000", base_char_pr_id_ref=BASE)
+BOLD = S.ensure_run(size=10.5, bold=True, color="#000000", base_char_pr_id_ref=BASE)
+SUB = S.ensure_run(size=11, bold=True, color="#1F3864", base_char_pr_id_ref=BASE)
+SMALL = S.ensure_run(size=9.5, bold=False, color="#000000", base_char_pr_id_ref=BASE)
+SMALLB = S.ensure_run(size=9.5, bold=True, color="#000000", base_char_pr_id_ref=BASE)
+CAP = S.ensure_run(size=9.5, bold=False, color="#404040", base_char_pr_id_ref=BASE)
 
 
 def para(left=0, hang=0, prev=0, nxt=0, align="JUSTIFY"):
@@ -40,11 +43,14 @@ P_L1 = para(prev=240, nxt=40)
 P_L2 = para(left=1000, hang=1400, nxt=40)
 P_L3 = para(left=2400, hang=900, nxt=30)
 P_NOTE = para(left=1000, hang=1300, nxt=30)
-P_NUM = para(left=600, hang=1500, nxt=40)
+P_NUM = para(left=1000, hang=1500, nxt=40)
 P_DASH = para(left=600, hang=1000, nxt=40)
+P_REF = para(left=600, hang=1000, nxt=60, align="LEFT")
+P_SUMH = para(prev=420, nxt=60)
 P_CAPT = para(prev=200, nxt=80, align="CENTER")
 P_FIG = para(prev=160, nxt=40, align="CENTER")
 P_CELL = para(align="LEFT")
+P_CELLC = para(align="CENTER")
 BF_HEAD = S.ensure_border_fill(border_color="#7F7F7F", fill_color="#E7E6E6")
 BF_BODY = S.ensure_border_fill(border_color="#7F7F7F")
 
@@ -106,6 +112,20 @@ def subtree(title_prefix):
     return lines
 
 
+def children(title_prefix):
+    """(intro lines, [(H3 title, body lines), ...]) of an H2 section."""
+    intro, kids, on = [], [], False
+    for lv, title, body in SECS:
+        if lv == 2:
+            on = title.startswith(title_prefix)
+            if on:
+                intro = body
+            continue
+        if on and lv == 3:
+            kids.append((title, body))
+    return intro, kids
+
+
 # ---------- 3) writers
 def runs(p, text, base=BODY, bold=BOLD):
     parts = re.split(r"(\*\*[^*]+\*\*)", text)
@@ -153,13 +173,20 @@ class CellWriter:
                 if r == 0:
                     c.border_fill_id_ref = BF_HEAD
                 c.clear()
+                try:
+                    c.set_margins(left=425, right=425, top=284, bottom=284)
+                except Exception:
+                    pass
                 p = c.paragraphs[0] if c.paragraphs else c.add_paragraph("")
-                p.para_pr_id_ref = P_CELL
+                short = len(re.sub(r"\*", "", val)) <= 9
+                p.para_pr_id_ref = P_CELLC if (r == 0 or short) else P_CELL
                 runs(p, val, SMALLB if r == 0 else SMALL, SMALLB)
         return t
 
     def figure(self, cap, path, width_cm):
         img = FIG / path
+        # the form's detail cell is ~16.9 cm wide: print diagrams and charts large enough to read
+        width_cm = {"fig1": 10, "fig2": 15.5, "fig3": 15.5, "fig4": 15}.get(Path(path).stem, float(width_cm))
         w, h = Image.open(img).size
         wu = round(float(width_cm) * 10 * MM)
         hu = round(wu * h / w)
@@ -169,7 +196,7 @@ class CellWriter:
         runs(self.p(P_CAPT), cap, CAP, CAP)
 
 
-def render(cell, lines):
+def render(cell, lines, refs=False):
     w = CellWriter(cell)
     i = 0
     while i < len(lines):
@@ -203,7 +230,7 @@ def render(cell, lines):
         elif re.match(r"^\d+\. ", s):
             w.text(s, P_NUM)
         elif s.startswith("- "):
-            w.text("· " + s[2:], P_DASH)
+            w.text("· " + s[2:], P_REF if refs else P_DASH)
         else:
             w.text(s)
         i += 1
@@ -218,25 +245,48 @@ for ln in summary:
         continue
     m = re.match(r"^\*\*(\d\. [^*]+)\*\*$", s)
     if m:
-        sw.text(m.group(1), P_L1, BOLD, BOLD)
+        sw.text(m.group(1), P_SUMH, BOLD, BOLD)
     elif s.startswith("- "):
         sw.text("· " + s[2:], P_DASH)
     else:
         sw.text(s)
 
 # ---------- 5) detail table rows
-ROWS = {
-    2: body_of("1-1.", 3), 4: body_of("1-2.", 3), 6: body_of("1-3.", 3),
-    9: body_of("2-1.", 3), 11: body_of("2-2.", 3),
-    13: subtree("3."), 15: subtree("4."), 17: subtree("5."),
-}
-for r, lines in ROWS.items():
+TITLE_ROW, BODY_ROW = 1, 2  # the form's gray sub-title row and its content row
+
+
+def split_section(head_row, prefix):
+    """Replace the single content row under *head_row* with gray sub-title + content rows per H3."""
+    intro, kids = children(prefix)
+    content = head_row + 1
+    detail_tbl.delete_rows(content)
+    at = content
+    if any(x.strip() for x in intro):
+        detail_tbl.copy_rows(BODY_ROW, to=at)
+        render(detail_tbl.cell(at, 0), intro)
+        at += 1
+    for title, body in kids:
+        detail_tbl.copy_rows((TITLE_ROW, BODY_ROW), to=at)
+        detail_tbl.cell(at, 0).paragraphs[0].set_text_preserving_runs(title)
+        render(detail_tbl.cell(at + 1, 0), body, refs=title.startswith("참고문헌"))
+        at += 2
+
+
+# bottom-up so earlier row numbers stay valid
+split_section(16, "5.")
+render(detail_tbl.cell(15, 0), subtree("4."))
+split_section(12, "3.")
+for r, lines in {2: body_of("1-1.", 3), 4: body_of("1-2.", 3), 6: body_of("1-3.", 3),
+                 9: body_of("2-1.", 3), 11: body_of("2-2.", 3)}.items():
     render(detail_tbl.cell(r, 0), lines)
-# template heading typos: "활용사례 개요" lacks its number, "3 활용사례의 구체성" lacks the period
-for r, fix in ((12, "3. 활용사례의 구체성"),):  # row 0 is auto-numbered by the template
-    c = detail_tbl.cell(r, 0)
-    p = c.paragraphs[0]
-    p.set_text_preserving_runs(fix) if hasattr(p, "set_text_preserving_runs") else None
+# form heading typo: "3 활용사례의 구체성" lacks the period (row 0 is auto-numbered by the form)
+detail_tbl.cell(12, 0).paragraphs[0].set_text_preserving_runs("3. 활용사례의 구체성")
+
+# page numbers: "- n -" centred in the footer
+try:
+    doc.page.set_page_number(prefix="- ", suffix=" -", alignment="CENTER")
+except Exception as e:  # keep the document even if the footer API is unavailable
+    print("page number skipped:", e)
 
 doc.save(str(out_path))
 print("saved", out_path)
