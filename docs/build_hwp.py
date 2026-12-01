@@ -32,27 +32,34 @@ SMALLB = S.ensure_run(size=9.5, bold=True, color="#000000", base_char_pr_id_ref=
 CAP = S.ensure_run(size=9.5, bold=False, color="#404040", base_char_pr_id_ref=BASE)
 
 
-def para(left=0, hang=0, prev=0, nxt=0, align="JUSTIFY"):
-    return S.ensure_paragraph_format(base_para_pr_id_ref=30, alignment=align,
-                                     margins={"left": left, "right": 0, "intent": -hang, "prev": prev, "next": nxt})
+LINE = 170  # line spacing (%); the form uses 160
 
 
-P_TEXT = para(nxt=60)
-P_SUB = para(prev=500, nxt=120, align="LEFT")
-P_L1 = para(prev=240, nxt=40)
-P_L2 = para(left=1000, hang=1400, nxt=40)
-P_L3 = para(left=2400, hang=900, nxt=30)
-P_NOTE = para(left=1000, hang=1300, nxt=30)
-P_NUM = para(left=1000, hang=1500, nxt=40)
-P_DASH = para(left=600, hang=1000, nxt=40)
-P_REF = para(left=600, hang=1000, nxt=60, align="LEFT")
-P_SUMH = para(prev=420, nxt=60)
+def para(left=0, hang=0, prev=0, nxt=0, align="JUSTIFY", keep=False, line=LINE):
+    return S.ensure_paragraph_format(base_para_pr_id_ref=30, alignment=align, line_spacing=line,
+                                     margins={"left": left, "right": 0, "intent": -hang, "prev": prev, "next": nxt},
+                                     break_setting={"keepWithNext": True} if keep else None)
+
+
+P_TEXT = para(nxt=250)
+P_SUB = para(prev=700, nxt=200, align="LEFT")
+P_L1 = para(prev=600, nxt=120, keep=True)
+P_L2 = para(left=1000, hang=1400, nxt=250)
+P_L3 = para(left=2400, hang=900, nxt=150)
+P_NOTE = para(left=1000, hang=1300, nxt=150)
+P_NUM = para(left=1000, hang=1500, nxt=250)
+P_DASH = para(left=600, hang=1000, nxt=250)
+P_REF = para(left=600, hang=1000, nxt=120, align="LEFT", line=150)
+P_AFTER_TBL = para(nxt=400, align="CENTER")  # the paragraph holding a nested table: room before the next text
+P_SUMH = para(prev=700, nxt=150)
 P_CAPT = para(prev=200, nxt=80, align="CENTER")
+P_TCAP = para(prev=200, nxt=80, align="CENTER", keep=True)  # table caption stays with its table
 P_FIG = para(prev=160, nxt=40, align="CENTER")
-P_CELL = para(align="LEFT")
-P_CELLC = para(align="CENTER")
+P_CELL = para(align="LEFT", line=130)
+P_CELLC = para(align="CENTER", line=130)
 BF_HEAD = S.ensure_border_fill(border_color="#7F7F7F", fill_color="#E7E6E6")
 BF_BODY = S.ensure_border_fill(border_color="#7F7F7F")
+BF_CAP = S.ensure_border_fill(sides={"top": None, "bottom": None, "left": None, "right": None})  # borderless caption row
 
 # ---------- 1) keep only the 기획서 part of the template
 sec = doc.sections[0]
@@ -154,7 +161,7 @@ class CellWriter:
     def text(self, t, ppr=P_TEXT, base=BODY, bold=BOLD):
         runs(self.p(ppr), t, base, bold)
 
-    def table(self, rows):
+    def table(self, rows, caption=None):
         cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
         head, body = cells[0], [r for r in cells[2:] if len(r) == len(cells[0])]
         n = len(head)
@@ -162,10 +169,12 @@ class CellWriter:
         total = 46200
         widths = [max(5200, round(total * x / sum(lens))) for x in lens]
         widths[-1] += total - sum(widths)
-        t = self.cell.add_table(len(body) + 1, n, width=total, border_fill_id_ref=BF_BODY)
+        off = 1 if caption else 0
+        t = self.cell.add_table(len(body) + 1 + off, n, width=total, border_fill_id_ref=BF_BODY)
+        centre_col = [all(len(re.sub(r"\*", "", r[j])) <= 10 for r in body) for j in range(n)]
         for r, row in enumerate([head] + body):
             for j, val in enumerate(row):
-                c = t.cell(r, j)
+                c = t.cell(r + off, j)
                 try:
                     c.set_size(width=widths[j])
                 except Exception:
@@ -178,15 +187,26 @@ class CellWriter:
                 except Exception:
                     pass
                 p = c.paragraphs[0] if c.paragraphs else c.add_paragraph("")
-                short = len(re.sub(r"\*", "", val)) <= 9
-                p.para_pr_id_ref = P_CELLC if (r == 0 or short) else P_CELL
+                p.para_pr_id_ref = P_CELLC if (r == 0 or centre_col[j]) else P_CELL
                 runs(p, val, SMALLB if r == 0 else SMALL, SMALLB)
+        if caption:  # caption travels with the table (a nested table never splits across pages)
+            for j in range(n):
+                t.cell(0, j).set_size(width=widths[j])
+            c = t.merge_cells(0, 0, 0, n - 1)
+            c.border_fill_id_ref = BF_CAP
+            c.clear()
+            p = c.paragraphs[0] if c.paragraphs else c.add_paragraph("")
+            p.para_pr_id_ref = P_CELLC
+            runs(p, caption, SMALLB, SMALLB)
+        holder = self.cell.paragraphs[-1]
+        if holder.tables:
+            holder.para_pr_id_ref = P_AFTER_TBL
         return t
 
     def figure(self, cap, path, width_cm):
         img = FIG / path
         # the form's detail cell is ~16.9 cm wide: print diagrams and charts large enough to read
-        width_cm = {"fig1": 10, "fig2": 15.5, "fig3": 15.5, "fig4": 15}.get(Path(path).stem, float(width_cm))
+        width_cm = {"fig1": 9, "fig2": 14, "fig3": 13.5, "fig4": 10.5}.get(Path(path).stem, float(width_cm))
         w, h = Image.open(img).size
         wu = round(float(width_cm) * 10 * MM)
         hu = round(wu * h / w)
@@ -198,6 +218,7 @@ class CellWriter:
 
 def render(cell, lines, refs=False):
     w = CellWriter(cell)
+    pending = None
     i = 0
     while i < len(lines):
         ln = lines[i].rstrip()
@@ -212,13 +233,14 @@ def render(cell, lines, refs=False):
             while i < len(lines) and lines[i].strip().startswith("|"):
                 block.append(lines[i])
                 i += 1
-            w.table(block)
+            w.table(block, caption=pending)
+            pending = None
             continue
         elif s.startswith("!["):
             m = re.match(r"!\[(.*?)\]\((.*?)\)\{width=([\d.]+)cm\}", s)
             w.figure(m.group(1), m.group(2), m.group(3))
         elif s.startswith("〈표"):
-            w.text(s, P_CAPT, SMALLB, SMALLB)
+            pending = s
         elif s.startswith("□ "):
             w.text(s, P_L1, BOLD, BOLD)
         elif s.startswith("○ "):
@@ -230,7 +252,10 @@ def render(cell, lines, refs=False):
         elif re.match(r"^\d+\. ", s):
             w.text(s, P_NUM)
         elif s.startswith("- "):
-            w.text("· " + s[2:], P_REF if refs else P_DASH)
+            if refs:
+                w.text("· " + s[2:], P_REF, SMALL, SMALLB)
+            else:
+                w.text("· " + s[2:], P_DASH)
         else:
             w.text(s)
         i += 1
