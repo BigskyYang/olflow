@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import "leaflet/dist/leaflet.css";
 import { useT } from "./LangProvider";
 import type { ParkSpot } from "@/lib/types";
 
@@ -28,62 +29,9 @@ const COLOR: Record<Kind, string> = {
   venue: "#111827",
 };
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-declare global {
-  interface Window {
-    kakao?: any;
-  }
-}
-
-const SDK_ID = "kakao-maps-sdk";
-let sdkPromise: Promise<any> | null = null;
-
-function loadKakao(appKey: string): Promise<any> {
-  if (typeof window === "undefined") return Promise.reject(new Error("ssr"));
-  if (window.kakao?.maps?.LatLng) return Promise.resolve(window.kakao);
-  if (sdkPromise) return sdkPromise;
-  sdkPromise = new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error("timeout")), 8000);
-    const done = () => {
-      try {
-        if (!window.kakao?.maps?.load) throw new Error("no sdk");
-        window.kakao.maps.load(() => {
-          window.clearTimeout(timer);
-          resolve(window.kakao);
-        });
-      } catch (e) {
-        window.clearTimeout(timer);
-        reject(e);
-      }
-    };
-    const existing = document.getElementById(SDK_ID) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener("load", done);
-      existing.addEventListener("error", () => reject(new Error("load error")));
-      return;
-    }
-    const s = document.createElement("script");
-    s.id = SDK_ID;
-    s.async = true;
-    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(appKey)}&autoload=false`;
-    s.onload = done;
-    s.onerror = () => {
-      window.clearTimeout(timer);
-      reject(new Error("load error"));
-    };
-    document.head.appendChild(s);
-  }).catch((e) => {
-    sdkPromise = null;
-    throw e;
-  });
-  return sdkPromise;
-}
-
-function badge(label: string, kind: Kind, color?: string): HTMLElement {
-  const el = document.createElement("div");
-  el.textContent = label;
-  el.style.cssText = `background:${color ?? COLOR[kind]};color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:translateY(-4px)`;
-  return el;
+function badgeHtml(label: string, kind: Kind, color?: string): string {
+  const esc = label.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  return `<div style="background:${color ?? COLOR[kind]};color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:translate(-50%,-100%);display:inline-block">${esc}</div>`;
 }
 
 function StaticMap({ pts }: { pts: Pt[] }) {
@@ -131,8 +79,7 @@ export function ParkMap({
 }) {
   const { t, lang } = useT();
   const ref = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<"loading" | "kakao" | "fallback">("loading");
-  const key = process.env.NEXT_PUBLIC_KAKAO_MAP_JS_KEY;
+  const [mode, setMode] = useState<"loading" | "map" | "fallback">("loading");
 
   const nm = (o: { name: string; name_en: string }) => (lang === "en" ? o.name_en : o.name);
   const pts: Pt[] = [
@@ -152,39 +99,37 @@ export function ParkMap({
   ];
   const ptsKey = pts.map((p) => `${p.key}:${p.label}:${p.color ?? ""}`).join("|");
 
+  // Free OpenStreetMap tiles via Leaflet (no API key). Falls back to the schematic map on failure.
   useEffect(() => {
-    if (!key) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- no key: static fallback
-      setMode("fallback");
-      return;
-    }
     let cancelled = false;
-    const overlays: any[] = [];
-    loadKakao(key)
-      .then((kakao) => {
+    let map: import("leaflet").Map | null = null;
+    import("leaflet")
+      .then((L) => {
         if (cancelled || !ref.current) return;
-        const map = new kakao.maps.Map(ref.current, {
-          center: new kakao.maps.LatLng(points.center.lat, points.center.lng),
-          level: 5,
-        });
+        map = L.map(ref.current, { scrollWheelZoom: false, attributionControl: true });
+        map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+        const latlngs = pts.map((p) => [p.lat, p.lng] as [number, number]);
+        if (latlngs.length) map.fitBounds(latlngs, { padding: [28, 28] });
+        else map.setView([points.center.lat, points.center.lng], 15);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
         for (const p of pts) {
-          const ov = new kakao.maps.CustomOverlay({
-            position: new kakao.maps.LatLng(p.lat, p.lng),
-            content: badge(p.label, p.kind, p.color),
-            yAnchor: 1,
-          });
-          ov.setMap(map);
-          overlays.push(ov);
+          L.marker([p.lat, p.lng], {
+            icon: L.divIcon({ html: badgeHtml(p.label, p.kind, p.color), className: "", iconSize: [0, 0] }),
+            keyboard: false,
+          }).addTo(map);
         }
-        setMode("kakao");
+        setMode("map");
       })
       .catch(() => !cancelled && setMode("fallback"));
     return () => {
       cancelled = true;
-      overlays.forEach((o) => o.setMap(null));
+      map?.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pts captured via ptsKey
-  }, [key, ptsKey, points.center.lat, points.center.lng]);
+  }, [ptsKey, points.center.lat, points.center.lng]);
 
   const legend = (["gate", "station", "venue", "spot"] as Kind[]).filter((k) => pts.some((p) => p.kind === k));
   return (
