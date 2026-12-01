@@ -17,3 +17,6 @@ export function siteShort(path = "/m"): string | null {
     return null;
   }
 }
+
+/** Representative out-of-sample show used by hub links (guidance visible at +15 min). */
+export const DEMO_QS = "event=20250711-1930-KSPO_DOME&at=15";

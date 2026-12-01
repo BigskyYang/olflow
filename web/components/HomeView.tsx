@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useT } from "./LangProvider";
+import { DEMO_QS } from "@/lib/site";
 import { SCREENS } from "@/lib/olflow";
 import type { ForecastBin } from "@/lib/types";
 
@@ -99,8 +100,8 @@ export function HomeView({ bins, binsMock, dataLine, claim, mobileHref }: { bins
 
       {/* bento */}
       <section className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-6 py-10 sm:grid-cols-4 sm:grid-rows-[220px_220px]">
-        <Tile href={`/signage?screen=${screenA}`} img={{ src: "/hub/signage.png", w: 1920, h: 1080 }} title={t("hub.signage")} className="h-56 sm:col-span-2 sm:row-span-2 sm:h-auto" newTab />
-        <Tile href="/admin" img={{ src: "/hub/admin.png", w: 1440, h: 900 }} title={ko ? "운영자 콘솔" : "Ops console"} className="h-48 sm:col-span-1 sm:h-auto" newTab />
+        <Tile href={`/signage?screen=${screenA}&${DEMO_QS}`} img={{ src: "/hub/signage.png", w: 1920, h: 1080 }} title={t("hub.signage")} className="h-56 sm:col-span-2 sm:row-span-2 sm:h-auto" newTab />
+        <Tile href={`/admin?${DEMO_QS}`} img={{ src: "/hub/admin.png", w: 1440, h: 900 }} title={ko ? "운영자 콘솔" : "Ops console"} className="h-48 sm:col-span-1 sm:h-auto" newTab />
         <Tile href={mobileHref} img={{ src: "/hub/mobile.png", w: 375, h: 812 }} title={t("hub.mobile")} className="h-72 sm:row-span-2 sm:h-auto" />
         <Link href="/about" className="flex flex-col justify-between rounded-[24px] bg-brand p-5 text-white">
           <span className="text-[13px] font-semibold text-white/80">{ko ? "근거" : "Evidence"}</span>

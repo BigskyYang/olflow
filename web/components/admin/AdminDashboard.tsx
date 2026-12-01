@@ -123,10 +123,10 @@ function useLive() {
   return { parking, city, weather, cityAt, wAt };
 }
 
-function Stamp({ at, staleMin, now }: { at: Date | null; staleMin: number; now: Date | null }) {
+function Stamp({ at, staleMin, now, className = "" }: { at: Date | null; staleMin: number; now: Date | null; className?: string }) {
   if (!at || Number.isNaN(at.getTime())) return null;
   const old = now ? (now.getTime() - at.getTime()) / 60_000 > staleMin : false;
-  return <span className={`tnum text-[11px] ${old ? "text-[#9CA3AF] line-through" : "text-ink-2"}`}>{fmtTime(at.toISOString(), "ko")}</span>;
+  return <span className={`tnum text-[11px] ${old ? "text-[#9CA3AF] line-through" : "text-ink-2"} ${className}`}>{fmtTime(at.toISOString(), "ko")}</span>;
 }
 
 function Spark({ values, status }: { values: number[]; status: Status }) {
@@ -391,14 +391,14 @@ export function AdminDashboard({ events, points }: { events: EventIndexItem[]; p
       <p className="bg-[#FFF4E5] px-4 py-2 text-sm min-[1280px]:hidden">데스크톱 화면(가로 1280px 이상)에서 사용하세요.</p>
 
       {/* status bar */}
-      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-white px-4">
-        <h1 className="text-base font-bold text-brand">OLFLOW Ops</h1>
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4 2xl:gap-4">
+        <h1 className="shrink-0 whitespace-nowrap text-base font-bold text-brand">OLFLOW Ops</h1>
         <span className="h-6 w-px bg-line" aria-hidden />
         <select
           value={viewId ?? ""}
           onChange={(e) => setViewId(e.target.value)}
           aria-label="공연"
-          className="h-9 max-w-[340px] truncate rounded-full border border-line bg-canvas px-3 font-semibold"
+          className="h-9 min-w-[140px] max-w-[340px] shrink truncate rounded-full border border-line bg-canvas px-3 font-semibold"
         >
           {events.map((e) => (
             <option key={e.event_id} value={e.event_id}>
@@ -422,23 +422,23 @@ export function AdminDashboard({ events, points }: { events: EventIndexItem[]; p
         {demoMode ? (
           <span className="rounded-full bg-canvas px-3 py-1 font-semibold text-ink-2">시연 모드 · 실시간 값 숨김</span>
         ) : (
-        <dl className="flex items-center gap-5 whitespace-nowrap">
+        <dl className="flex items-center gap-3 whitespace-nowrap 2xl:gap-5">
           <div className="flex items-baseline gap-1.5">
             <dt className="text-ink-2">주차</dt>
             <dd className="tnum font-bold">{live.parking?.ok ? `${fmtNumber(live.parking.parking_sum, "ko")}대` : "—"}</dd>
-            {live.parking?.ok && <Stamp at={new Date(live.parking.fetched_at)} staleMin={OPS_CONFIG.live_value_stale_min} now={realNow} />}
+            {live.parking?.ok && <Stamp at={new Date(live.parking.fetched_at)} staleMin={OPS_CONFIG.live_value_stale_min} now={realNow} className="hidden 2xl:inline" />}
           </div>
           <div className="flex items-baseline gap-1.5">
             <dt className="text-ink-2">공원 인구</dt>
             <dd className="font-bold">{live.city?.ok ? <CrowdLevel level={live.city.congestion_level} /> : "—"}</dd>
-            <Stamp at={live.cityAt} staleMin={OPS_CONFIG.city_value_stale_min} now={realNow} />
+            <Stamp at={live.cityAt} staleMin={OPS_CONFIG.city_value_stale_min} now={realNow} className="hidden 2xl:inline" />
           </div>
           <div className="flex items-baseline gap-1.5">
             <dt className="text-ink-2">날씨</dt>
             <dd className="tnum font-bold">
               {live.weather?.ok ? `${live.weather.temp_c ?? "–"}° ${live.weather.precip_type ? translate("ko", `live.pty.${live.weather.precip_type}` as DictKey) : ""}` : "—"}
             </dd>
-            <Stamp at={live.wAt} staleMin={OPS_CONFIG.weather_value_stale_min} now={realNow} />
+            <Stamp at={live.wAt} staleMin={OPS_CONFIG.weather_value_stale_min} now={realNow} className="hidden 2xl:inline" />
           </div>
         </dl>
         )}
@@ -449,7 +449,7 @@ export function AdminDashboard({ events, points }: { events: EventIndexItem[]; p
           type="button"
           onClick={() => onDialog.current?.showModal()}
           disabled={ops.state.emergency}
-          className={`h-10 whitespace-nowrap rounded-md px-4 font-bold ${ops.state.emergency ? "border border-danger bg-white text-danger" : "bg-danger text-white hover:bg-[#B80012]"}`}
+          className={`h-10 shrink-0 whitespace-nowrap rounded-md px-4 font-bold ${ops.state.emergency ? "border border-danger bg-white text-danger" : "bg-danger text-white hover:bg-[#B80012]"}`}
         >
           {ops.state.emergency ? "비상 모드 켜짐" : "비상 모드"}
         </button>

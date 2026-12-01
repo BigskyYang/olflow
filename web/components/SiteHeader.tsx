@@ -9,7 +9,6 @@ const NAV: { href: string; key: DictKey }[] = [
   { href: "/", key: "nav.home" },
   { href: "/demo", key: "nav.demo" },
   { href: "/live", key: "nav.live" },
-  { href: "/concierge", key: "nav.concierge" },
   { href: "/about", key: "nav.about" },
 ];
 

@@ -57,6 +57,12 @@ const tx2lng = (x: number) => (x / TN) * 360 - 180;
 const ty2lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / TN))) * 180) / Math.PI;
 const unpx = (x: number, y: number) => ({ lng: BB.west + (x / W) * (BB.east - BB.west), lat: BB.north - (y / H) * (BB.north - BB.south) });
 
+/** Square area around the view box, so letterboxed margins (meet) are covered by tiles too. */
+function cover(vb: { x: number; y: number; w: number; h: number }) {
+  const side = Math.max(vb.w, vb.h) * 1.8;
+  return { x: vb.x + vb.w / 2 - side / 2, y: vb.y + vb.h / 2 - side / 2, w: side, h: side };
+}
+
 function tilesFor(vb: { x: number; y: number; w: number; h: number }) {
   const nw = unpx(vb.x, vb.y);
   const se = unpx(vb.x + vb.w, vb.y + vb.h);
@@ -249,7 +255,7 @@ export function ParkSketch({
       {basemap &&
         (
           <g style={{ filter: TILE_FILTER[theme] }} opacity={TILE_OPACITY[theme]} aria-hidden>
-            {tilesFor(vb).map((t) => (
+            {tilesFor(cover(vb)).map((t) => (
               <image key={t.key} href={t.href} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio="none" />
             ))}
           </g>

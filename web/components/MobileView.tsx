@@ -171,9 +171,6 @@ export function MobileView() {
           {t("m.detail")}
         </Link>
       )}
-      <Link href="/concierge" className="flex min-h-11 items-center rounded-full bg-canvas px-4 text-brand">
-        {t("nav.concierge")}
-      </Link>
     </nav>
   );
 
@@ -227,7 +224,7 @@ export function MobileView() {
   return (
     <div className="relative h-[100dvh] overflow-hidden bg-gradient-to-b from-[#EEF2F8] to-[#E6E9F7]">
       {/* map background */}
-      <div className="absolute inset-x-0 top-0" style={{ bottom: `${SNAPS[0] * 100}dvh` }}>
+      <div className="absolute inset-x-0 top-0 transition-[bottom] duration-300" style={{ bottom: `${SNAPS[Math.min(snap, 1)] * 100}dvh` }}>
         <ParkSketch
           theme="light"
           focus

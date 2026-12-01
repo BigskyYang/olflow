@@ -64,7 +64,9 @@ const TXT = {
     flowLater: "늦게 나갈수록 덜 붐벼요",
     flowSoon: (hm: string) => `곧 가장 붐벼요 · ${hm} 이후 출발 권장`,
     now: "지금",
-    leaveAt: (hm: string) => `${hm} 출발 추천`,
+    leaveAt: (hm: string) => `${hm}부터 더 여유`,
+    stripWait: "출차 대기 최대 약",
+    stripBest: "추천 출구",
     waitTitle: "기다리는 동안",
     walk: (n: number) => `도보 약 ${n}분`,
     qr: "휴대폰으로 보기",
@@ -79,8 +81,8 @@ const TXT = {
     title: "Car exit guide for drivers",
     ends: (hm: string) => `Ends ${hm}`,
     endsPlanned: (hm: string) => `Ends ${hm} (planned) · forecast for right after`,
-    maxAbout: "up to",
-    min: (n: number) => `~${n} min`,
+    maxAbout: "up to about",
+    min: (n: number) => `${n} min`,
     best: "Best",
     nearby: "Nearby exit",
     carExit: "Car exit",
@@ -91,7 +93,9 @@ const TXT = {
     flowLater: "Leaving later means less waiting",
     flowSoon: (hm: string) => `Peak coming · leave after ${hm}`,
     now: "Now",
-    leaveAt: (hm: string) => `Leave at ${hm}`,
+    leaveAt: (hm: string) => `Easier from ${hm}`,
+    stripWait: "exit wait up to about",
+    stripBest: "Best exit",
     waitTitle: "While you wait",
     walk: (n: number) => `~${n} min walk`,
     qr: "Open on your phone",
@@ -228,11 +232,11 @@ function Strip({ lang, c, screen }: { lang: Lang; c: ReturnType<typeof conclusio
         <span style={{ fontSize: 64 }}>{gateName(c.gate, lang)}</span>
         {c.wait !== null && (
           <span className="tnum" style={{ fontSize: 64 }}>
-            · <span style={{ fontSize: 38 }}>{t.maxAbout}</span> {t.min(c.wait)}
+            · <span style={{ fontSize: 38 }}>{t.stripWait}</span> {t.min(c.wait)}
           </span>
         )}
         <span className="ml-auto rounded-md px-4 py-1" style={{ fontSize: 34, background: c.best ? C.bg : "transparent", color: c.best ? C.hi : C.sub, border: c.best ? "none" : `2px solid ${C.sub}` }}>
-          {c.best ? t.best : t.nearby}
+          {c.best ? t.stripBest : t.nearby}
         </span>
       </div>
     );

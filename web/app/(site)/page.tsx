@@ -1,5 +1,6 @@
 import { HomeView } from "@/components/HomeView";
 import { getEventsIndex, getForecast, getMetrics } from "@/lib/data";
+import { DEMO_QS } from "@/lib/site";
 import type { ForecastBin } from "@/lib/types";
 
 /** Data-scale line comes only from metrics.json (`data_summary.text`); never hard-coded. */
@@ -41,6 +42,6 @@ export default async function Home() {
       mock = any.mock !== false;
     }
   }
-  const mobileHref = "/m?screen=A"; // nearest upcoming show is picked on the client
+  const mobileHref = `/m?screen=A&${DEMO_QS}`; // hub opens a representative show at +15 min
   return <HomeView bins={bins} binsMock={mock} dataLine={dataLineFrom(metrics)} claim={claimFrom(metrics)} mobileHref={mobileHref} />;
 }
