@@ -1,7 +1,11 @@
 # OLFLOW (올플로우)
 
 **공공데이터 기반 올림픽공원 공연 퇴장 혼잡 분산 안내 시스템**
-2026년도 한국체육산업개발(주) 공공데이터 활용 경진대회 출품작
+2026년도 한국체육산업개발(주) 공공데이터 활용 경진대회 출품작 (개인 참가, 2026.11)
+
+**[데모 보기: olflow.vercel.app](https://olflow.vercel.app/demo)** · [기획서 PDF](docs/제출/OLFLOW_기획서.pdf) · [분석 요약](analysis/report.md)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![LightGBM](https://img.shields.io/badge/LightGBM-9ACD32?style=flat-square) ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white) ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 
 공연이 끝나면 관객 차량이 같은 출구로 몰립니다. 2025년 입출차 기록을 분석해 보니 공연 차량 출차는 예정 종료 약 65분 뒤에 가장 많았습니다(15분당 약 110대). OLFLOW는 기관 입출차 데이터로 출구별 출차량을 예보하고, 그 결과를 세 화면으로 보여 줍니다.
 
